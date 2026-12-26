@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حكاية استوديو - v3.2</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --surface-2: #1c2640;
+      --border: #2a3759;
+      --accent: #f59e0b;
+      --indigo: #6366f1;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 50px; line-height: 1.6; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 15, 25, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.96rem; color: var(--accent); }
+    .brand span { font-size: 0.7rem; background: var(--success); color: #052e16; padding: 2px 9px; border-radius: 99px; font-weight: 800; }
+
+    .container { max-width: 840px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .err-banner {
+      display: none; background: rgba(239,68,68,0.22); border: 1px solid var(--danger);
+      color: #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; word-break: break-word;
+    }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    textarea, input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.92rem; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 140px; }
+
+    .voice-studio-box {
+      background: var(--bg); border: 1.5px solid var(--indigo);
+      border-radius: 12px; padding: 12px; margin-top: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .voice-studio-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .test-audio { width: 100%; height: 38px; margin-top: 4px; border-radius: 8px; }
+
+    .label-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .label-bar label { margin-bottom: 0; }
+
+    .stats-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+      padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.8rem; color: var(--muted); justify-content: space-between;
+    }
+    .stats-strip strong { color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      color: #fff; background: var(--surface-2);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; border: none; }
+    .btn-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); border: none; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; }
+    .btn-danger { background: var(--danger); border: none; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-block { width: 100%; padding: 12px; font-size: 0.96rem; margin-top: 12px; }
+
+    .status-box {
+      display: none; background: var(--surface-2); border: 1px solid var(--accent);
+      border-radius: 10px; padding: 11px 12px; margin-top: 12px; font-size: 0.86rem; word-break: break-word;
+    }
+    .progress-track { width: 100%; height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 0.3s; }
+
+    .chapters-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .ch-tab {
+      flex: 0 0 auto; padding: 8px 12px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .ch-tab.active { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
+    .ch-tab.exported { border-color: var(--success); }
+
+    .chapter-preview-text {
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.84rem; color: var(--muted);
+      max-height: 95px; overflow-y: auto; margin-bottom: 12px;
+    }
+
+    .checks-row {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .check-item { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; font-size: 0.84rem; color: var(--text); }
+    .check-item input { width: 17px; height: 17px; accent-color: #f59e0b; flex-shrink: 0; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    .scene-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .scene-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--accent); font-weight: 700; }
+    .badge-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-aud { background: rgba(99,102,241,0.22); color: #c7d2fe; }
+
+    .scene-audio-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .scene-audio-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mini-select { width: auto !important; padding: 5px 8px !important; font-size: 0.8rem !important; }
+    .scene-audio-player { width: 100%; height: 36px; border-radius: 8px; }
+
+    .img-box {
+      width: 100%; aspect-ratio: 16 / 10; background: #060911;
+      border-radius: 10px; border: 1px solid var(--border); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+    .img-box.vertical { aspect-ratio: 10 / 16; max-height: 340px; width: auto; margin: 0 auto; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .placeholder { padding: 16px; color: var(--muted); font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+    .spinner {
+      width: 26px; height: 26px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 520px; max-height: 92vh;
+      overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .player-box { max-width: 780px; text-align: center; }
+    #videoCanvas {
+      width: 100%; max-height: 60vh; background: #000;
+      border-radius: 10px; border: 1px solid var(--border); object-fit: contain;
+    }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+    .hidden { display: none !important; }
+    .keys-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🎬 حكاية استوديو <span>v3.2 مستقر ✅</span></div>
+  <button type="button" class="btn btn-sm" id="btnSettings" onclick="openSettingsModal()">⚙️ المفاتيح</button>
+</header>
+
+<main class="container">
+  <div id="errBanner" class="err-banner"></div>
+
+  <!-- 1. النص + إعدادات التعليق الصوتي والصور -->
+  <section class="card">
+    <div class="card-title">
+      <span>1. اكتب قصتك واختر المعلّق الصوتي</span>
+      <div class="keys-row">
+        <span class="hint" id="apiBadge">Gemini: جاري الفحص</span>
+        <span class="hint">•</span>
+        <span class="hint" id="cfBadge">Cloudflare: جاري الفحص</span>
+      </div>
+    </div>
+
+    <div class="label-bar">
+      <label for="storyInput">نص القصة:</label>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm" id="btnCopyStory" onclick="copyStoryText()">📋 نسخ</button>
+        <button type="button" class="btn btn-sm" onclick="clearStoryText()">🗑️ مسح</button>
+      </div>
+    </div>
+    <textarea id="storyInput" placeholder="اكتب أو الصق قصتك هنا..."></textarea>
+
+    <div class="stats-strip">
+      <span>الكلمات: <strong id="wordCountLbl">0</strong></span>
+      <span>المدة التقريبية: <strong id="estDurLbl">00:00</strong></span>
+      <span>المشاهد المتوقعة: <strong id="estScenesLbl">0 مشهد</strong></span>
+    </div>
+
+    <!-- استوديو التعليق الصوتي -->
+    <div class="voice-studio-box">
+      <div class="voice-studio-head">
+        <strong style="color:#c7d2fe; font-size:0.92rem;">🎙️ إعدادات التعليق الصوتي (Gemini TTS المجاني)</strong>
+        <button type="button" class="btn btn-indigo btn-sm" id="btnTestVoice" onclick="testVoiceSample()">🎧 جرّب الصوت الآن</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:0;">
+        <div>
+          <label for="dialectSelect">اللغة واللهجة:</label>
+          <select id="dialectSelect" onchange="savePrefs()">
+            <option value="msa" selected>🇸🇦 العربية الفصحى السردية (تحويل وتشكيل تلقائي)</option>
+            <option value="egyptian">🇪🇬 اللهجة المصرية (بنفس أسلوب النص)</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceSelect">المتحدث الرئيسي:</label>
+          <select id="voiceSelect" onchange="savePrefs()">
+            <option value="Algenib" selected>🎙️ Algenib — رجالي عميق درامي (للتاريخ والرعب)</option>
+            <option value="Orus">🎙️ Orus — رجالي وقور وحازم (وثائقي)</option>
+            <option value="Charon">🎙️ Charon — رجالي هادئ ومريح (سرد طويل)</option>
+            <option value="Fenrir">🎙️ Fenrir — رجالي قوي وحماسي</option>
+            <option value="Puck">🎙️ Puck — رجالي شبابي وحيوي</option>
+            <option value="Kore">🎤 Kore — نسائي واثق وواضح (وثائقي)</option>
+            <option value="Aoede">🎤 Aoede — نسائي ناعم وسلس</option>
+            <option value="Sulafat">🎤 Sulafat — نسائي دافئ حكواتي</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="toneSelect">نبرة الإلقاء:</label>
+        <select id="toneSelect" onchange="savePrefs()">
+          <option value="dramatic" selected>درامي غامض ومشوّق (بطيء قليلاً وعميق)</option>
+          <option value="documentary">وثائقي تاريخي وقور ومتزن</option>
+          <option value="exciting">حماسي وسريع الإيقاع</option>
+          <option value="calm">هادئ ودافئ (حكواتي)</option>
+        </select>
+      </div>
+
+      <div id="testVoiceMsg" class="hint hidden"></div>
+      <audio id="testAudioPlayer" class="test-audio hidden" controls></audio>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="scenePacing">طول كل مشهد (معدل تغيير الصور):</label>
+        <select id="scenePacing" onchange="updateStoryStats()">
+          <option value="5" selected>⚡ مشهد قصير (~5–6 ثواني لكل صورة)</option>
+          <option value="8">مشهد متوسط (~8 ثواني لكل صورة)</option>
+          <option value="11">مشهد مريح (~10–12 ثانية لكل صورة)</option>
+        </select>
+      </div>
+      <div>
+        <label for="wordsPerChapter">نظام الفصول:</label>
+        <select id="wordsPerChapter" onchange="updateStoryStats()">
+          <option value="240" selected>فصول خفيفة (~240 كلمة — الأفضل للموبايل والرصيد)</option>
+          <option value="420">فصول متوسطة (~420 كلمة)</option>
+          <option value="99999">فصل واحد كامل (دفعة واحدة)</option>
+        </select>
+      </div>
+      <div>
+        <label for="artStyle">أسلوب الرسم الموحّد:</label>
+        <select id="artStyle">
+          <option value="dramatic historical cinematic anime movie art, moody lighting, rich details">تاريخي درامي سينمائي (مناسب للتاريخ والرعب)</option>
+          <option value="Japanese anime film style, cinematic lighting, vibrant art">أنمي سينمائي</option>
+          <option value="3d pixar animation style, dramatic lighting">كارتون 3D</option>
+          <option value="dark graphic novel comic book illustration, cinematic shadows">كوميكس درامي غامض</option>
+          <option value="storybook watercolor painting, atmospheric colors">ألوان مائية</option>
+        </select>
+      </div>
+      <div>
+        <label for="imgServer">محرك توليد الصور:</label>
+        <select id="imgServer">
+          <option value="parallel" selected>⚡ متوازي (Cloudflare + Pollinations معاً)</option>
+          <option value="cf">☁️ Cloudflare فقط (سريع 3-5ث)</option>
+          <option value="pollinations">🌸 Pollinations Turbo فقط</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="aspectRatio">مقاس الفيديو:</label>
+        <select id="aspectRatio">
+          <option value="landscape" selected>عريض 16:9 (يوتيوب)</option>
+          <option value="portrait">طولي 9:16 (شورتس وريلز)</option>
+        </select>
+      </div>
+      <div>
+        <label for="charDescInput">وصف عام للأجواء بالإنجليزي:</label>
+        <input type="text" id="charDescInput" value="Medieval Cairo, 11th century Fatimid Egypt, ancient Islamic architecture, historical robes, dark dramatic atmosphere" dir="ltr" />
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="btnPrepareChapters" onclick="prepareAndSplit()">✂️ تقسيم القصة وتجهيز المشاهد</button>
+
+    <div class="status-box" id="topStatus">
+      <div id="topStatusText">جاري المعالجة...</div>
+      <div class="progress-track"><div class="progress-fill" id="topProgress"></div></div>
+    </div>
+  </section>
+
+  <!-- 2. لوحة المشاهد -->
+  <section class="card hidden" id="boardSection">
+    <div class="card-title">
+      <span id="chapterHeading">2. لوحة المشاهد</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge badge-aud" id="audioReadyBadge">🎙️ 0/0 صوت</span>
+        <span class="badge" id="imgReadyBadge">🖼️ 0/0 صور</span>
+      </div>
+    </div>
+
+    <div class="chapters-bar" id="chaptersBar"></div>
+    <div id="chapterTextBox" class="chapter-preview-text hidden"></div>
+    <button type="button" class="btn btn-primary btn-block hidden" id="btnSplitCurrentChapter" onclick="splitCurrentChapterClick()" style="margin-top:0; margin-bottom:12px;">
+      ✂️ تقسيم هذا الفصل إلى مشاهد
+    </button>
+
+    <div id="chapterWorkArea" class="hidden">
+      <div class="checks-row">
+        <label class="check-item">
+          <input type="checkbox" id="showCaptions" />
+          <span>إظهار كتابة (ترجمة) أسفل الفيديو — <strong>مغلق افتراضياً</strong></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="bgKeepAliveToggle" checked />
+          <span>🛡️ إبقاء التوليد نشطاً في الخلفية لأطول فترة ممكنة</span>
+        </label>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="btnGenAllAudio" onclick="generateAllMissingAudio()">🎙️ توليد كل الأصوات</button>
+        <button type="button" class="btn btn-indigo" id="btnGenAllImages" onclick="generateAllMissingImages()">⚡ توليد كل الصور</button>
+        <button type="button" class="btn btn-danger hidden" id="btnStopGen" onclick="stopGeneration()">⏹️ إيقاف مؤقت</button>
+        <button type="button" class="btn" id="btnPlayAll" onclick="runSyncedPlayer(false)">▶️ معاينة الفيديو</button>
+        <button type="button" class="btn btn-success" id="btnExportVideo" onclick="runSyncedPlayer(true)">💾 حفظ الفيديو</button>
+        <button type="button" class="btn btn-sm" onclick="clearChapterMemory()">🧹 تفريغ الذاكرة</button>
+      </div>
+
+      <div class="status-box" id="boardStatus" style="margin-top:0; margin-bottom:12px;">
+        <div id="boardStatusText">جاهز...</div>
+        <div class="progress-track"><div class="progress-fill" id="boardProgress"></div></div>
+      </div>
+
+      <div id="scenesList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة المفاتيح -->
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>⚙️ المفاتيح وسيرفرات الصور</span>
+      <button type="button" class="btn btn-sm" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div>
+      <label for="keyInput">1. مفتاح Gemini API (للتقسيم والتعليق الصوتي):</label>
+      <input type="password" id="keyInput" placeholder="AIzaSy..." dir="ltr" />
+    </div>
+    <div>
+      <label for="cfUrlInput">2. رابط Cloudflare Worker (لتوليد الصور السريع):</label>
+      <input type="url" id="cfUrlInput" placeholder="https://xxxx.workers.dev" dir="ltr" />
+    </div>
+    <button type="button" class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+  </div>
+</div>
+
+<!-- مسرح العرض والحفظ -->
+<div class="modal-bg" id="playerModal">
+  <div class="modal-box player-box">
+    <div class="card-title">
+      <span id="playerTitle">🎬 العرض المتزامن</span>
+      <span class="badge hidden" id="recTag" style="background:#ef4444; color:#fff;">🔴 جاري التسجيل... لا تغلق الشاشة</span>
+    </div>
+    <canvas id="videoCanvas" width="864" height="540"></canvas>
+    <div id="playerStatus" class="hint">جاري التجهيز...</div>
+    <div id="downloadWrap" class="hidden">
+      <a id="downloadBtn" class="btn btn-success btn-block" download="hekaya-v32.webm">⬇️ تنزيل الفيديو الكامل بالصوت على جهازك</a>
+    </div>
+    <button type="button" class="btn btn-danger" onclick="closePlayer()">⏹️ إيقاف وإغلاق</button>
+  </div>
+</div>
+
+<!-- حارس الأخطاء المستقل: يلتقط أي خطأ في السكربت الرئيسي حتى لو كان SyntaxError -->
+<script>
+  window.__HEKAYA_LOADED__ = false;
+  window.addEventListener('error', function (e) {
+    var b = document.getElementById('errBanner');
+    if (b) {
+      b.style.display = 'block';
+      b.textContent = '⚠️ خطأ في تشغيل الكود (سطر ' + (e.lineno || '?') + '): ' + (e.message || 'خطأ غير معروف');
+    }
+  });
+</script>
+
+<!-- السكربت الرئيسي -->
+<script>
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) { regs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+    }
+    if ('caches' in window) {
+      caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+    }
+  } catch (e) {}
+
+  function el(id) { return document.getElementById(id); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function safeGet(k, defVal) {
+    try { var v = localStorage.getItem(k); return v !== null ? v : defVal; } catch (e) { return defVal; }
+  }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  var DEFAULT_CF_URL = 'https://yellow-shadow-8762.karimcrow5.workers.dev';
+  var VOICE_LIST = [
+    { id: 'Algenib', label: 'Algenib (رجالي درامي)' },
+    { id: 'Orus', label: 'Orus (رجالي وقور)' },
+    { id: 'Charon', label: 'Charon (رجالي هادئ)' },
+    { id: 'Fenrir', label: 'Fenrir (رجالي حماسي)' },
+    { id: 'Puck', label: 'Puck (رجالي شبابي)' },
+    { id: 'Kore', label: 'Kore (نسائي وثائقي)' },
+    { id: 'Aoede', label: 'Aoede (نسائي ناعم)' },
+    { id: 'Sulafat', label: 'Sulafat (نسائي حكواتي)' }
+  ];
+
+  var state = {
+    apiKey: safeGet('hekaya_gemini_key', ''),
+    cfUrl: safeGet('hekaya_cf_url', DEFAULT_CF_URL),
+    pollCooldownSec: 5,
+    ttsCooldownSec: 4,
+    keepAliveAudio: null,
+    chapters: [],
+    activeChapter: 0,
+    isBusy: false,
+    stopBatch: false,
+    stopPlayer: false,
+    recorder: null,
+    wakeLock: null,
+    playCtx: null,
+    activeSources: [],
+    lastStoryVal: null
+  };
+
+  function openSettingsModal() {
+    el('keyInput').value = state.apiKey;
+    el('cfUrlInput').value = state.cfUrl;
+    el('settingsModal').classList.add('open');
+  }
+  function closeSettingsModal() { el('settingsModal').classList.remove('open'); }
+  function saveSettings() {
+    state.apiKey = el('keyInput').value.trim();
+    state.cfUrl = el('cfUrlInput').value.trim().replace(/\/+$/, '');
+    safeSet('hekaya_gemini_key', state.apiKey);
+    safeSet('hekaya_cf_url', state.cfUrl);
+    updateBadges();
+    closeSettingsModal();
+  }
+
+  function savePrefs() {
+    safeSet('hekaya_dialect', el('dialectSelect').value);
+    safeSet('hekaya_voice', el('voiceSelect').value);
+    safeSet('hekaya_tone', el('toneSelect').value);
+  }
+
+  function updateBadges() {
+    var b1 = el('apiBadge');
+    if (b1) {
+      b1.textContent = state.apiKey.trim() ? 'Gemini: متصل ✅' : 'Gemini: غير مضاف';
+      b1.style.color = state.apiKey.trim() ? '#10b981' : '#f59e0b';
+    }
+    var b2 = el('cfBadge');
+    if (b2) {
+      b2.textContent = state.cfUrl.trim() ? 'Cloudflare: متصل ✅' : 'Cloudflare: غير مضاف';
+      b2.style.color = state.cfUrl.trim() ? '#10b981' : '#94a3b8';
+    }
+  }
+
+  function formatTime(sec) {
+    var s = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function wordCount(str) {
+    var t = String(str || '').trim();
+    return t ? t.split(/\s+/).filter(Boolean).length : 0;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function setTopStatus(msg, pct) {
+    el('topStatus').style.display = 'block';
+    el('topStatusText').textContent = msg;
+    if (typeof pct === 'number') el('topProgress').style.width = pct + '%';
+  }
+  function setBoardStatus(msg, pct) {
+    el('boardStatus').style.display = 'block';
+    el('boardStatusText').textContent = msg;
+    if (typeof pct === 'number') el('boardProgress').style.width = pct + '%';
+  }
+
+  async function acquireWakeLock() {
+    try { if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (e) {}
+  }
+
+  function createSilentWavUrl() {
+    var sr = 8000, n = sr, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    ws(0, 'RIFF'); v.setUint32(4, 36 + n, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    ws(36, 'data'); v.setUint32(40, n, true);
+    for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function startKeepAlive() {
+    if (!el('bgKeepAliveToggle').checked) return;
+    try {
+      if (!state.keepAliveAudio) {
+        var a = new Audio(createSilentWavUrl());
+        a.loop = true; a.volume = 0.01;
+        state.keepAliveAudio = a;
+      }
+      state.keepAliveAudio.play().catch(function () {});
+    } catch (e) {}
+  }
+  function stopKeepAlive() { try { if (state.keepAliveAudio) state.keepAliveAudio.pause(); } catch (e) {} }
+
+  function copyStoryText() {
+    var txt = el('storyInput').value.trim();
+    if (!txt) { alert('خانة النص فارغة حالياً.'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function () { el('storyInput').select(); document.execCommand('copy'); });
+    } else { el('storyInput').select(); document.execCommand('copy'); }
+    var btn = el('btnCopyStory');
+    btn.textContent = '✅ تم النسخ!';
+    setTimeout(function () { btn.textContent = '📋 نسخ'; }, 1600);
+  }
+
+  function clearStoryText() {
+    if (!el('storyInput').value.trim()) return;
+    if (!confirm('مسح نص القصة من الخانة؟')) return;
+    el('storyInput').value = '';
+    updateStoryStats();
+    saveProjectLight();
+  }
+
+  function updateStoryStats() {
+    var val = el('storyInput').value;
+    var words = wordCount(val);
+    var pacing = Number(el('scenePacing').value) || 5;
+    var wpc = Number(el('wordsPerChapter').value) || 240;
+    var estSec = words > 0 ? Math.round((words / 115) * 60) : 0;
+    var chCount = words === 0 ? 0 : (wpc >= 90000 ? 1 : Math.max(1, Math.ceil(words / wpc)));
+    var estScenes = estSec > 0 ? Math.max(1, Math.round(estSec / pacing)) : 0;
+
+    el('wordCountLbl').textContent = String(words);
+    el('estDurLbl').textContent = formatTime(estSec);
+    el('estScenesLbl').textContent = chCount > 1
+      ? ('~' + estScenes + ' مشهد (' + chCount + ' فصول)')
+      : ('~' + estScenes + ' مشهد');
+    state.lastStoryVal = val;
+  }
+
+  // ===== محرك Gemini TTS =====
+  function pcmBase64ToWavBlob(base64Data, sampleRate) {
+    var bin = atob(base64Data);
+    var pcmLen = bin.length;
+    var buf = new ArrayBuffer(44 + pcmLen);
+    var v = new DataView(buf);
+    function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    ws(0, 'RIFF');
+    v.setUint32(4, 36 + pcmLen, true);
+    ws(8, 'WAVE');
+    ws(12, 'fmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, sampleRate, true);
+    v.setUint32(28, sampleRate * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    ws(36, 'data');
+    v.setUint32(40, pcmLen, true);
+    var bytes = new Uint8Array(buf, 44);
+    for (var i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  function base64ToBlob(base64Data, mimeType) {
+    var bin = atob(base64Data);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mimeType });
+  }
+
+  function buildTtsPrompt(text) {
+    var dialect = el('dialectSelect').value;
+    var tone = el('toneSelect').value;
+    var dialectDesc = dialect === 'msa'
+      ? 'eloquent Modern Standard Arabic (Al-Fusha) with accurate pronunciation'
+      : 'natural Egyptian Arabic dialect';
+    var toneDesc = tone === 'dramatic'
+      ? 'a dark, suspenseful, slightly slow dramatic historical storyteller tone'
+      : tone === 'documentary'
+      ? 'a dignified, clear, authoritative documentary narrator tone'
+      : tone === 'exciting'
+      ? 'an energetic, engaging, fast-paced storytelling tone'
+      : 'a warm, calm, soothing storyteller tone';
+    return 'Read ONLY the following text aloud in ' + dialectDesc + ' using ' + toneDesc + '. Do not add any intro or extra words:\n' + text;
+  }
+
+  async function measureAudioBlobDuration(blob) {
+    try {
+      var ab = await blob.arrayBuffer();
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var tmp = new AudioCtx();
+      var decoded = await tmp.decodeAudioData(ab.slice(0));
+      var dur = decoded.duration;
+      tmp.close().catch(function () {});
+      return dur;
+    } catch (e) {
+      return 5;
+    }
+  }
+
+  async function generateGeminiTts(text, voiceName, onProgress) {
+    if (!state.apiKey.trim()) throw new Error('أضف مفتاح Gemini أولاً من زر المفاتيح');
+    var cleanText = String(text || '').trim();
+    if (!cleanText) throw new Error('النص فارغ');
+
+    var ttsModels = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+    var promptText = buildTtsPrompt(cleanText);
+    var lastErr = 'تعذر توليد الصوت';
+
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      if (state.stopBatch) throw new Error('تم الإيقاف');
+      if (attempt > 1) {
+        var waitSec = attempt === 2 ? 7 : 14;
+        for (var s = waitSec; s > 0; s--) {
+          if (state.stopBatch) throw new Error('تم الإيقاف');
+          if (onProgress) onProgress('⏳ محاولة ' + attempt + '/3 بعد ' + s + 'ث...');
+          await sleep(1000);
+        }
+      }
+
+      var modelId = attempt <= 2 ? ttsModels[0] : ttsModels[1];
+      if (onProgress) onProgress('🎙️ جاري التسجيل بصوت ' + voiceName + '...');
+
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 45000);
+      try {
+        var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelId + ':generateContent?key=' + encodeURIComponent(state.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: voiceName || 'Algenib' }
+                }
+              }
+            }
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        var data = await res.json();
+        if (!res.ok) {
+          var errMsg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+          if (errMsg.toLowerCase().indexOf('api key') !== -1) throw new Error('مفتاح Gemini غير صحيح');
+          if (res.status === 429 || res.status === 503 || errMsg.toLowerCase().indexOf('high demand') !== -1) {
+            state.ttsCooldownSec = Math.min(12, state.ttsCooldownSec + 2);
+          }
+          lastErr = errMsg;
+          continue;
+        }
+
+        var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        var audioPart = parts.find(function (p) { return p && p.inlineData && p.inlineData.data; });
+        if (!audioPart) { lastErr = 'لم يُرجع Gemini ملف صوت'; continue; }
+
+        var mime = String(audioPart.inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000');
+        var b64 = audioPart.inlineData.data;
+        var blob;
+        if (mime.toLowerCase().indexOf('pcm') !== -1 || mime.toLowerCase().indexOf('l16') !== -1) {
+          var mRate = mime.match(/rate=(\d+)/i);
+          var sr = mRate ? Number(mRate[1]) : 24000;
+          blob = pcmBase64ToWavBlob(b64, sr);
+        } else {
+          blob = base64ToBlob(b64, mime);
+        }
+
+        var dur = await measureAudioBlobDuration(blob);
+        var url = URL.createObjectURL(blob);
+        state.ttsCooldownSec = Math.max(4, state.ttsCooldownSec - 1);
+        return { blob: blob, url: url, durationSec: dur };
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.name === 'AbortError') lastErr = 'انتهى وقت انتظار الصوت';
+        else lastErr = (err && err.message) || 'خطأ في الاتصال';
+        if (lastErr.indexOf('مفتاح Gemini') !== -1) throw err;
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function testVoiceSample() {
+    if (!state.apiKey.trim()) { alert('أضف مفتاح Gemini أولاً من زر "⚙️ المفاتيح".'); openSettingsModal(); return; }
+    var btn = el('btnTestVoice');
+    var msg = el('testVoiceMsg');
+    var player = el('testAudioPlayer');
+    var voice = el('voiceSelect').value;
+    var dialect = el('dialectSelect').value;
+    var sampleText = dialect === 'msa'
+      ? 'تخيّل يا صديقي أنّك عدتَ إلى القاهرةِ بعد سفرٍ طويل، فوجدتَ المدينةَ غارقةً في الفوضى والمجاعةِ في زمنِ الشدّةِ المستنصرية.'
+      : 'تخيل صديقي إن أنت كنت مسافر وراجع القاهرة، وفجأة لقيت المدينة كلها غرقانة في الفوضى والمجاعة وقت الشدة المستنصرية.';
+
+    btn.disabled = true;
+    msg.classList.remove('hidden');
+    msg.textContent = '⏳ جاري تجهيز عينة بصوت ' + voice + '...';
+    state.stopBatch = false;
+
+    try {
+      var res = await generateGeminiTts(sampleText, voice, function (m) { msg.textContent = m; });
+      if (player.src && player.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(player.src); } catch (e) {} }
+      player.src = res.url;
+      player.classList.remove('hidden');
+      msg.textContent = '✅ جاهز للاستماع (' + voice + ' — ' + res.durationSec.toFixed(1) + 'ث). اضغط تشغيل بالأدنى:';
+      player.play().catch(function () {});
+    } catch (err) {
+      msg.textContent = '⚠️ ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ===== تقسيم النص إلى فصول ومشاهد عبر Gemini =====
+  function splitTextIntoChapters(fullText, targetWords) {
+    var clean = fullText.replace(/\r\n/g, '\n').trim();
+    var totalW = wordCount(clean);
+    if (targetWords >= 90000 || totalW <= targetWords * 1.2) {
+      return [{ title: 'الفصل 1', text: clean, scenes: [], exported: false }];
+    }
+    var marked = clean.replace(/([.!؟\n]+)\s*/g, '$1|||');
+    var units = marked.split('|||').map(function (u) { return u.trim(); }).filter(Boolean);
+    var chapters = [];
+    var cur = [], curW = 0;
+    for (var i = 0; i < units.length; i++) {
+      var u = units[i], uw = wordCount(u);
+      if (curW > 0 && curW + uw > targetWords) {
+        chapters.push({ title: 'الفصل ' + (chapters.length + 1), text: cur.join(' ').trim(), scenes: [], exported: false });
+        cur = [u]; curW = uw;
+      } else { cur.push(u); curW += uw; }
+    }
+    if (cur.length) chapters.push({ title: 'الفصل ' + (chapters.length + 1), text: cur.join(' ').trim(), scenes: [], exported: false });
+    return chapters;
+  }
+
+  function splitTextIntoSubChunks(text, numParts) {
+    if (numParts <= 1) return [text];
+    var words = text.trim().split(/\s+/).filter(Boolean);
+    var perPart = Math.ceil(words.length / numParts);
+    var chunks = [];
+    for (var i = 0; i < numParts; i++) {
+      var slice = words.slice(i * perPart, (i + 1) * perPart).join(' ').trim();
+      if (slice) chunks.push(slice);
+    }
+    return chunks.length ? chunks : [text];
+  }
+
+  async function discoverGeminiTextModels() {
+    var listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(state.apiKey));
+    var listData = await listRes.json();
+    if (!listRes.ok) throw new Error((listData && listData.error && listData.error.message) || 'تأكد من صحة مفتاح Gemini');
+
+    var bad = ['embedding', 'aqa', 'imagen', 'veo', 'tts', 'audio', 'image', 'live', 'robotics', 'computer-use', 'thinking'];
+    var models = (listData.models || [])
+      .filter(function (m) { return Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.indexOf('generateContent') !== -1; })
+      .map(function (m) { return m.name; })
+      .filter(function (n) {
+        var low = n.toLowerCase();
+        return low.indexOf('gemini') !== -1 && !bad.some(function (b) { return low.indexOf(b) !== -1; });
+      });
+
+    models.sort(function (a, b) {
+      function score(x) {
+        return (x.indexOf('flash-lite') !== -1 ? 65 : x.indexOf('flash') !== -1 ? 55 : 15)
+          + (x.indexOf('2.5') !== -1 ? 30 : x.indexOf('2.0') !== -1 ? 20 : 0);
+      }
+      return score(b) - score(a);
+    });
+    if (!models.length) throw new Error('لا توجد نماذج Gemini متاحة لهذا المفتاح');
+    return models.slice(0, 6);
+  }
+
+  async function callGeminiSplitBatch(models, chunkText, count, charHint, dialect) {
+    var moodHint = charHint ? ('Visual consistency rule: ' + charHint + '.') : 'Keep characters, era, and atmosphere consistent.';
+    var langRule = dialect === 'msa'
+      ? 'REWRITE each "caption" into eloquent, dramatic Modern Standard Arabic (العربية الفصحى السردية) with essential vocalization/Tashkeel marks where helpful for flawless TTS narration, preserving every single fact and event in order.'
+      : 'KEEP each "caption" in natural Egyptian Arabic matching the original wording and flow, covering the entire text in order without skipping anything.';
+
+    var prompt = 'Split the Arabic story below in STRICT chronological order into approximately ' + count + ' short cinematic narration scenes (each scene should be 1-2 natural spoken sentences).\n'
+      + 'RULES:\n'
+      + '1. ' + langRule + '\n'
+      + '2. Each "prompt" MUST be a vivid English visual description (max 22 words) illustrating EXACTLY what is spoken in that scene. NO text or letters in the image. ' + moodHint + '\n'
+      + 'Return ONLY valid JSON: {"scenes":[{"caption":"...","prompt":"..."}]}\n\nSTORY:\n' + chunkText;
+
+    var lastErr = '';
+    for (var i = 0; i < models.length; i++) {
+      try {
+        var res = await fetch('https://generativelanguage.googleapis.com/v1beta/' + models[i] + ':generateContent?key=' + encodeURIComponent(state.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json' }
+          })
+        });
+        var data = await res.json();
+        if (!res.ok) { lastErr = (data && data.error && data.error.message) || ('HTTP ' + res.status); continue; }
+        var raw = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+        var cleaned = raw.replace(/```json|```/gi, '').trim();
+        var sIdx = cleaned.indexOf('{'), eIdx = cleaned.lastIndexOf('}');
+        if (sIdx === -1 || eIdx === -1) { lastErr = 'استجابة غير متوقعة من النموذج'; continue; }
+        var parsed = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+        if (Array.isArray(parsed.scenes) && parsed.scenes.length) return parsed.scenes;
+      } catch (e) { lastErr = e.message; }
+    }
+    throw new Error(lastErr || 'تعذر تقسيم النص');
+  }
+
+  async function prepareAndSplit() {
+    var story = el('storyInput').value.trim();
+    if (!story) { alert('اكتب أو الصق القصة أولاً.'); return; }
+    if (!state.apiKey) { alert('أضف مفتاح Gemini أولاً من زر "⚙️ المفاتيح".'); openSettingsModal(); return; }
+
+    var wpc = Number(el('wordsPerChapter').value) || 240;
+    state.chapters = splitTextIntoChapters(story, wpc);
+    state.activeChapter = 0;
+    renderChapterWorkspace();
+
+    el('btnPrepareChapters').disabled = true;
+    try {
+      await runSplitOnActiveChapter(function (msg, pct) { setTopStatus(msg, pct); });
+      setTopStatus('✅ جاهز! تم تقسيم ' + state.chapters[0].title + ' إلى ' + state.chapters[0].scenes.length + ' مشهد.', 100);
+      el('boardSection').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      setTopStatus('خطأ: ' + err.message, 0);
+    } finally {
+      el('btnPrepareChapters').disabled = false;
+    }
+  }
+
+  async function splitCurrentChapterClick() {
+    if (!state.apiKey) { openSettingsModal(); return; }
+    var btn = el('btnSplitCurrentChapter');
+    btn.disabled = true;
+    try {
+      await runSplitOnActiveChapter(function (msg) { btn.textContent = '⏳ ' + msg; });
+    } catch (err) {
+      alert('خطأ: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✂️ تقسيم هذا الفصل إلى مشاهد';
+    }
+  }
+
+  async function runSplitOnActiveChapter(onProgress) {
+    var ch = currentChapter();
+    if (!ch) return;
+    var pacing = Number(el('scenePacing').value) || 5;
+    var estSec = Math.max(15, Math.round((wordCount(ch.text) / 115) * 60));
+    var totalScenes = Math.max(2, Math.round(estSec / pacing));
+    var charHint = el('charDescInput').value.trim();
+    var dialect = el('dialectSelect').value;
+    var defaultVoice = el('voiceSelect').value;
+
+    onProgress('جاري الاتصال بـ Gemini لتجهيز السيناريو...', 12);
+    var models = await discoverGeminiTextModels();
+    var numBatches = Math.max(1, Math.ceil(totalScenes / 15));
+    var chunks = splitTextIntoSubChunks(ch.text, numBatches);
+    var allScenes = [];
+    var remaining = totalScenes;
+
+    for (var b = 0; b < chunks.length; b++) {
+      var batchTarget = Math.max(1, Math.round(remaining / (chunks.length - b)));
+      remaining -= batchTarget;
+      onProgress('جاري صياغة مشاهد الدفعة ' + (b + 1) + ' من ' + chunks.length + '...', Math.round(20 + (b / chunks.length) * 75));
+      var res;
+      try {
+        res = await callGeminiSplitBatch(models, chunks[b], batchTarget, charHint, dialect);
+      } catch (e) {
+        await sleep(2000);
+        res = await callGeminiSplitBatch(models, chunks[b], batchTarget, charHint, dialect);
+      }
+      allScenes = allScenes.concat(res);
+      if (b < chunks.length - 1) await sleep(1000);
+    }
+
+    ch.scenes = allScenes.map(function (it) {
+      return {
+        caption: String(it.caption || '').trim(),
+        prompt: String(it.prompt || '').trim(),
+        voice: defaultVoice,
+        audioBlob: null, audioUrl: null, audioBuffer: null, audioReady: false, durationSec: 0,
+        imgUrl: null, imgObj: null, imgReady: false, engine: ''
+      };
+    });
+
+    saveProjectLight();
+    renderChapterWorkspace();
+    setBoardStatus('✅ جاهز (' + ch.scenes.length + ' مشهد)! اضغط "🎙️ توليد كل الأصوات" ثم "⚡ توليد كل الصور".', 0);
+  }
+
+  function currentChapter() { return state.chapters[state.activeChapter] || null; }
+
+  function updateReadyCounters() {
+    var ch = currentChapter();
+    if (!ch) return;
+    var total = (ch.scenes || []).length;
+    var audDone = (ch.scenes || []).filter(function (s) { return s.audioReady; }).length;
+    var imgDone = (ch.scenes || []).filter(function (s) { return s.imgReady; }).length;
+    el('audioReadyBadge').textContent = '🎙️ ' + audDone + '/' + total + ' صوت';
+    el('imgReadyBadge').textContent = '🖼️ ' + imgDone + '/' + total + ' صور';
+  }
+
+  function buildVoiceOptionsHtml(selectedVoice) {
+    return VOICE_LIST.map(function (v) {
+      return '<option value="' + v.id + '"' + (v.id === selectedVoice ? ' selected' : '') + '>' + v.label + '</option>';
+    }).join('');
+  }
+
+  function renderChapterWorkspace() {
+    if (!state.chapters.length) return;
+    el('boardSection').classList.remove('hidden');
+
+    var bar = el('chaptersBar');
+    bar.innerHTML = '';
+    if (state.chapters.length > 1) {
+      bar.style.display = 'flex';
+      state.chapters.forEach(function (ch, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        var isAct = idx === state.activeChapter;
+        var total = (ch.scenes || []).length;
+        var doneAll = total > 0 && ch.scenes.every(function (s) { return s.audioReady && s.imgReady; });
+        btn.className = 'ch-tab ' + (isAct ? 'active ' : '') + (ch.exported ? 'exported' : '');
+        btn.textContent = ch.title + ' (' + (ch.exported ? '✅' : (doneAll ? 'جاهز' : (total ? (total + ' مشهد') : '⏳'))) + ')';
+        btn.onclick = function () {
+          if (state.isBusy) { alert('أوقف التوليد الحالي أولاً.'); return; }
+          state.activeChapter = idx;
+          saveProjectLight();
+          renderChapterWorkspace();
+        };
+        bar.appendChild(btn);
+      });
+    } else {
+      bar.style.display = 'none';
+    }
+
+    var ch = currentChapter();
+    el('chapterHeading').textContent = '2. ' + ch.title;
+
+    var hasScenes = ch.scenes && ch.scenes.length > 0;
+    el('chapterTextBox').classList.toggle('hidden', hasScenes);
+    el('chapterTextBox').textContent = ch.text;
+    el('btnSplitCurrentChapter').classList.toggle('hidden', hasScenes);
+    el('chapterWorkArea').classList.toggle('hidden', !hasScenes);
+
+    updateReadyCounters();
+    if (!hasScenes) return;
+
+    var list = el('scenesList');
+    list.innerHTML = '';
+    var isVert = el('aspectRatio').value === 'portrait';
+
+    ch.scenes.forEach(function (sc, i) {
+      var card = document.createElement('div');
+      card.className = 'scene-card';
+      card.innerHTML =
+        '<div class="scene-top">' +
+          '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
+            '<span class="badge">مشهد #' + (i + 1) + '</span>' +
+            '<span id="audBadge-' + i + '">' + (sc.audioReady ? ('<span class="badge badge-aud">🎙️ ' + sc.durationSec.toFixed(1) + 'ث</span>') : '<span class="badge">بدون صوت</span>') + '</span>' +
+            '<span id="engBadge-' + i + '">' + (sc.imgReady ? ('<span class="badge badge-ok">✅ ' + escapeHtml(sc.engine) + '</span>') : '') + '</span>' +
+          '</div>' +
+          '<div style="display:flex; gap:6px;">' +
+            '<button type="button" class="btn btn-sm" onclick="handleSingleImage(' + i + ')">🔄 صورة</button>' +
+            '<label class="btn btn-sm" style="margin:0; cursor:pointer;">📁 جهازك<input type="file" accept="image/*" style="display:none;" onchange="uploadLocalImage(' + i + ', this)" /></label>' +
+          '</div>' +
+        '</div>' +
+        '<div class="scene-audio-bar">' +
+          '<div class="scene-audio-row">' +
+            '<div style="display:flex; align-items:center; gap:6px;">' +
+              '<span class="hint">المتحدث:</span>' +
+              '<select class="mini-select" onchange="changeSceneVoice(' + i + ', this.value)">' + buildVoiceOptionsHtml(sc.voice || el('voiceSelect').value) + '</select>' +
+            '</div>' +
+            '<button type="button" class="btn btn-sm btn-primary" onclick="handleSingleAudio(' + i + ')">🎙️ توليد الصوت</button>' +
+          '</div>' +
+          '<div id="audBox-' + i + '">' +
+            (sc.audioReady && sc.audioUrl
+              ? ('<audio class="scene-audio-player" controls src="' + sc.audioUrl + '"></audio>')
+              : '<div class="hint">لم يتم تسجيل صوت هذا المشهد بعد.</div>') +
+          '</div>' +
+        '</div>' +
+        '<div class="img-box ' + (isVert ? 'vertical' : '') + '" id="imgBox-' + i + '">' +
+          (sc.imgReady && sc.imgUrl ? ('<img src="' + sc.imgUrl + '" alt="مشهد ' + (i + 1) + '" />') : '<div class="placeholder">في انتظار توليد الصورة...</div>') +
+        '</div>' +
+        '<div>' +
+          '<label>نص التعليق الصوتي لهذا المشهد (يمكنك تعديله وإعادة تسجيل الصوت):</label>' +
+          '<textarea style="min-height:58px;" oninput="updateSceneCaption(' + i + ', this.value)">' + escapeHtml(sc.caption) + '</textarea>' +
+        '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  function changeSceneVoice(idx, voiceName) {
+    var ch = currentChapter();
+    if (ch && ch.scenes[idx]) { ch.scenes[idx].voice = voiceName; saveProjectLight(); }
+  }
+
+  function updateSceneCaption(idx, val) {
+    var ch = currentChapter();
+    if (ch && ch.scenes[idx]) { ch.scenes[idx].caption = val; saveProjectLight(); }
+  }
+
+  function clearChapterMemory() {
+    var ch = currentChapter();
+    if (!ch || !ch.scenes.length) return;
+    if (!confirm('تفريغ صور وأصوات هذا الفصل المؤقتة من الذاكرة لتسريع الموبايل؟')) return;
+    ch.scenes.forEach(function (sc) {
+      if (sc.imgUrl && sc.imgUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(sc.imgUrl); } catch (e) {} }
+      if (sc.audioUrl && sc.audioUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(sc.audioUrl); } catch (e) {} }
+      sc.imgUrl = null; sc.imgObj = null; sc.imgReady = false; sc.engine = '';
+      sc.audioUrl = null; sc.audioBlob = null; sc.audioBuffer = null; sc.audioReady = false; sc.durationSec = 0;
+    });
+    renderChapterWorkspace();
+    setBoardStatus('🧹 تم تفريغ الذاكرة بنجاح. يمكنك الانتقال للفصل التالي الآن.', 0);
+  }
+
+  // ===== توليد صوت مشهد واحد أو كل المشاهد =====
+  async function generateSceneAudioCore(index, manual) {
+    var ch = currentChapter();
+    var sc = ch && ch.scenes[index];
+    if (!sc) return { ok: false, err: 'مشهد غير موجود' };
+    var box = el('audBox-' + index);
+    var voice = sc.voice || el('voiceSelect').value;
+
+    function showAudLoading(msg) {
+      if (box) box.innerHTML = '<div class="hint" style="color:#f59e0b;">' + escapeHtml(msg) + '</div>';
+      if (manual) setBoardStatus('صوت مشهد #' + (index + 1) + ': ' + msg);
+    }
+
+    try {
+      var res = await generateGeminiTts(sc.caption, voice, showAudLoading);
+      if (sc.audioUrl && sc.audioUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(sc.audioUrl); } catch (e) {} }
+      sc.audioBlob = res.blob;
+      sc.audioUrl = res.url;
+      sc.audioBuffer = null;
+      sc.durationSec = res.durationSec;
+      sc.audioReady = true;
+
+      if (box) box.innerHTML = '<audio class="scene-audio-player" controls src="' + sc.audioUrl + '"></audio>';
+      var badge = el('audBadge-' + index);
+      if (badge) badge.innerHTML = '<span class="badge badge-aud">🎙️ ' + sc.durationSec.toFixed(1) + 'ث</span>';
+      updateReadyCounters();
+      if (manual) setBoardStatus('✅ تم تسجيل صوت مشهد #' + (index + 1) + ' (' + sc.durationSec.toFixed(1) + 'ث)', 100);
+      return { ok: true };
+    } catch (err) {
+      var errMsg = (err && err.message) || 'فشل التسجيل';
+      if (box) box.innerHTML = '<div class="hint" style="color:#fca5a5;">⚠️ ' + escapeHtml(errMsg) + '</div>';
+      return { ok: false, err: errMsg };
+    }
+  }
+
+  async function handleSingleAudio(index) {
+    if (state.isBusy) { alert('انتظر اكتمال العملية الحالية أولاً.'); return; }
+    state.isBusy = true; state.stopBatch = false;
+    var res = await generateSceneAudioCore(index, true);
+    if (!res.ok) setBoardStatus('⚠️ صوت مشهد #' + (index + 1) + ': ' + res.err, 0);
+    state.isBusy = false;
+  }
+
+  async function generateAllMissingAudio() {
+    var ch = currentChapter();
+    if (state.isBusy || !ch || !ch.scenes.length) return;
+    if (!state.apiKey.trim()) { alert('أضف مفتاح Gemini أولاً من زر "⚙️ المفاتيح".'); openSettingsModal(); return; }
+
+    var missing = [];
+    ch.scenes.forEach(function (s, i) { if (!s.audioReady) missing.push(i); });
+    if (!missing.length) { setBoardStatus('✅ كل الأصوات مسجّلة وجاهزة!', 100); return; }
+
+    state.isBusy = true; state.stopBatch = false;
+    el('btnGenAllAudio').disabled = true;
+    el('btnGenAllImages').disabled = true;
+    el('btnStopGen').classList.remove('hidden');
+    await acquireWakeLock(); startKeepAlive();
+
+    var doneNow = 0;
+    for (var k = 0; k < missing.length; k++) {
+      if (state.stopBatch) break;
+      var idx = missing[k];
+      setBoardStatus('🎙️ جاري تسجيل صوت مشهد #' + (idx + 1) + ' (' + (k + 1) + '/' + missing.length + ')...', Math.round((k / missing.length) * 100));
+      var res = await generateSceneAudioCore(idx, false);
+      if (res.ok) {
+        doneNow++;
+        if (k < missing.length - 1 && !state.stopBatch) {
+          for (var s = state.ttsCooldownSec; s > 0 && !state.stopBatch; s--) {
+            setBoardStatus('🎙️ جاهز ' + doneNow + '/' + missing.length + ' • فاصل أمان ' + s + 'ث...', Math.round((doneNow / missing.length) * 100));
+            await sleep(1000);
+          }
+        }
+      } else {
+        setBoardStatus('⚠️ تعذر مشهد #' + (idx + 1) + ' (' + res.err + ') — الانتقال للتالي...', Math.round((doneNow / missing.length) * 100));
+        await sleep(3000);
+      }
+    }
+
+    stopKeepAlive(); releaseWakeLock();
+    state.isBusy = false;
+    el('btnGenAllAudio').disabled = false;
+    el('btnGenAllImages').disabled = false;
+    el('btnStopGen').classList.add('hidden');
+    updateReadyCounters();
+
+    var totalReady = ch.scenes.filter(function (s) { return s.audioReady; }).length;
+    setBoardStatus(
+      totalReady === ch.scenes.length
+        ? '🎉 اكتملت كل أصوات ' + ch.title + '! اضغط الآن "⚡ توليد كل الصور" (أو "💾 حفظ الفيديو" لو الصور جاهزة).'
+        : 'تم تسجيل ' + totalReady + ' من ' + ch.scenes.length + ' أصوات. اضغط "🎙️ توليد كل الأصوات" للاستكمال.',
+      Math.round((totalReady / ch.scenes.length) * 100)
+    );
+  }
+
+  // ===== مولدات الصور المتوازية =====
+  function loadImg(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('تعذر عرض الصورة')); };
+      img.src = src;
+    });
+  }
+
+  async function uploadLocalImage(index, inputEl) {
+    var ch = currentChapter();
+    var file = inputEl.files && inputEl.files[0];
+    if (!ch || !file) return;
+    try {
+      var url = URL.createObjectURL(file);
+      var imgObj = await loadImg(url);
+      var sc = ch.scenes[index];
+      if (sc.imgUrl && sc.imgUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(sc.imgUrl); } catch (e) {} }
+      sc.imgUrl = url; sc.imgObj = imgObj; sc.imgReady = true; sc.engine = 'من جهازك';
+      renderChapterWorkspace();
+    } catch (e) { alert('تعذر قراءة الصورة.'); }
+  }
+
+  async function generateViaCloudflare(promptText, onProgress) {
+    var cfUrl = state.cfUrl.trim();
+    if (!cfUrl) throw new Error('أضف رابط Cloudflare في الإعدادات');
+    var lastErr = 'فشل الاتصال بـ Cloudflare';
+
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      if (state.stopBatch) throw new Error('تم الإيقاف');
+      onProgress('☁️ جاري الرسم عبر Cloudflare (' + attempt + '/2)...');
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 45000);
+      try {
+        var res = await fetch(cfUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: promptText }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        var ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok) {
+          var errMsg = 'Cloudflare HTTP ' + res.status;
+          try { var j = await res.json(); errMsg = (j && j.error) || errMsg; } catch (e) {}
+          if (res.status === 429 || String(errMsg).toLowerCase().indexOf('quota') !== -1 || String(errMsg).toLowerCase().indexOf('limit') !== -1) {
+            throw { fatal: true, msg: 'انتهى رصيد Cloudflare اليومي' };
+          }
+          lastErr = errMsg; await sleep(2000); continue;
+        }
+        if (ctype.indexOf('image/') !== 0) { lastErr = 'الرابط لم يرجع صورة'; continue; }
+        var blob = await res.blob();
+        if (!blob || blob.size < 2500) { lastErr = 'صورة فارغة'; continue; }
+        var imgUrl = URL.createObjectURL(blob);
+        var imgObj = await loadImg(imgUrl);
+        return { imgUrl: imgUrl, imgObj: imgObj, engine: 'Cloudflare ⚡' };
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.fatal) throw new Error(err.msg);
+        lastErr = (err && err.name === 'AbortError') ? 'انتهى وقت انتظار Cloudflare' : ((err && err.message) || 'تعذر الاتصال');
+        if (attempt === 1) await sleep(2000);
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function generateViaPollinations(promptText, isVert, onProgress) {
+    var w = isVert ? 448 : 768, h = isVert ? 768 : 448;
+    var lastErr = 'السيرفر مشغول';
+
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      if (state.stopBatch) throw new Error('تم الإيقاف');
+      if (attempt > 1) {
+        var waitSec = attempt === 2 ? 7 : 14;
+        for (var s = waitSec; s > 0; s--) {
+          if (state.stopBatch) throw new Error('تم الإيقاف');
+          onProgress('🌸 انتظار ' + s + 'ث...');
+          await sleep(1000);
+        }
+      }
+      var model = attempt < 3 ? 'turbo' : 'flux';
+      onProgress('🌸 جاري الرسم عبر Pollinations (' + attempt + '/3)...');
+      var url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(promptText) + '?width=' + w + '&height=' + h + '&seed=' + Math.floor(Math.random() * 999999) + '&nologo=true&model=' + model;
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 45000);
+      try {
+        var res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.status === 429) { state.pollCooldownSec = Math.min(14, state.pollCooldownSec + 3); lastErr = 'Pollinations مشغول (429)'; continue; }
+        if (!res.ok) { lastErr = 'Pollinations HTTP ' + res.status; continue; }
+        var blob = await res.blob();
+        if (!blob || blob.size < 3000 || (blob.type || '').indexOf('image/') !== 0) { lastErr = 'استجابة غير صالحة'; continue; }
+        state.pollCooldownSec = Math.max(5, state.pollCooldownSec - 1);
+        var imgUrl = URL.createObjectURL(blob);
+        var imgObj = await loadImg(imgUrl);
+        return { imgUrl: imgUrl, imgObj: imgObj, engine: 'Pollinations 🌸' };
+      } catch (err) {
+        clearTimeout(timer);
+        lastErr = (err && err.name === 'AbortError') ? 'انتهى وقت الانتظار' : 'تعذر الاتصال';
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function generateImageWithEngine(index, engineId, manual) {
+    var ch = currentChapter();
+    var sc = ch && ch.scenes[index];
+    if (!sc) return { ok: false, err: 'مشهد غير موجود' };
+    var style = el('artStyle').value;
+    var isVert = el('aspectRatio').value === 'portrait';
+    var fullPrompt = (sc.prompt + ', ' + style + ', no text').slice(0, 260);
+    var box = el('imgBox-' + index);
+
+    function showLoading(msg) {
+      if (box) box.innerHTML = '<div class="placeholder"><div class="spinner"></div><div>' + escapeHtml(msg) + '</div></div>';
+      if (manual) setBoardStatus('صورة #' + (index + 1) + ': ' + msg);
+    }
+
+    try {
+      var result = engineId === 'cf'
+        ? await generateViaCloudflare(fullPrompt, showLoading)
+        : await generateViaPollinations(fullPrompt, isVert, showLoading);
+
+      if (sc.imgUrl && sc.imgUrl.indexOf('blob:') === 0) { try { URL.revokeObjectURL(sc.imgUrl); } catch (e) {} }
+      sc.imgUrl = result.imgUrl; sc.imgObj = result.imgObj; sc.imgReady = true; sc.engine = result.engine;
+      if (box) box.innerHTML = '<img src="' + sc.imgUrl + '" alt="مشهد ' + (index + 1) + '" />';
+      var engSpan = el('engBadge-' + index);
+      if (engSpan) engSpan.innerHTML = '<span class="badge badge-ok">✅ ' + escapeHtml(sc.engine) + '</span>';
+      updateReadyCounters();
+      if (manual) setBoardStatus('✅ تم توليد صورة #' + (index + 1), 100);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, err: (err && err.message) || 'فشل التوليد' };
+    }
+  }
+
+  function showImageError(index, msg) {
+    var box = el('imgBox-' + index);
+    if (box) box.innerHTML = '<div class="placeholder"><div style="color:#fca5a5;">⚠️ ' + escapeHtml(msg) + '</div><button type="button" class="btn btn-sm btn-primary" onclick="handleSingleImage(' + index + ')">🔄 إعادة المحاولة</button></div>';
+  }
+
+  async function handleSingleImage(index) {
+    if (state.isBusy) { alert('انتظر اكتمال العملية الحالية أولاً.'); return; }
+    state.isBusy = true; state.stopBatch = false;
+    var mode = el('imgServer').value;
+    var res;
+    if (mode === 'parallel') {
+      res = state.cfUrl.trim() ? await generateImageWithEngine(index, 'cf', true) : { ok: false };
+      if (!res.ok) res = await generateImageWithEngine(index, 'pollinations', true);
+    } else {
+      res = await generateImageWithEngine(index, mode, true);
+    }
+    if (!res.ok) { showImageError(index, res.err); setBoardStatus('⚠️ صورة #' + (index + 1) + ': ' + res.err, 0); }
+    state.isBusy = false;
+  }
+
+  function stopGeneration() { state.stopBatch = true; setBoardStatus('جاري الإيقاف المؤقت...'); }
+
+  async function generateAllMissingImages() {
+    var ch = currentChapter();
+    if (state.isBusy || !ch || !ch.scenes.length) return;
+    var mode = el('imgServer').value;
+    if (mode === 'cf' && !state.cfUrl.trim()) { alert('أضف رابط Cloudflare أولاً.'); openSettingsModal(); return; }
+
+    var missing = [];
+    ch.scenes.forEach(function (s, i) { if (!s.imgReady) missing.push(i); });
+    if (!missing.length) { setBoardStatus('✅ جميع الصور جاهزة!', 100); return; }
+
+    var activeEngines = [];
+    if (mode === 'parallel') {
+      if (state.cfUrl.trim()) activeEngines.push('cf');
+      activeEngines.push('pollinations');
+    } else { activeEngines.push(mode); }
+
+    state.isBusy = true; state.stopBatch = false;
+    el('btnGenAllAudio').disabled = true;
+    el('btnGenAllImages').disabled = true;
+    el('btnStopGen').classList.remove('hidden');
+    await acquireWakeLock(); startKeepAlive();
+
+    var queue = missing.map(function (idx) { return { idx: idx, tried: {} }; });
+    var totalToDo = missing.length, completedNow = 0;
+    var liveStatus = {}, retiredEngines = {};
+
+    function refreshProgress() {
+      var pct = Math.round((completedNow / totalToDo) * 100);
+      var parts = [];
+      for (var k in liveStatus) { if (liveStatus[k]) parts.push(liveStatus[k]); }
+      setBoardStatus('⚡ صور جاهزة ' + completedNow + '/' + totalToDo + ' • ' + (parts.join(' | ') || 'جاري العمل...'), pct);
+    }
+
+    async function runWorker(engId) {
+      var engLabel = engId === 'cf' ? '☁️ CF' : '🌸 Poll';
+      var fails = 0;
+      while (!state.stopBatch) {
+        var qPos = -1;
+        for (var i = 0; i < queue.length; i++) { if (!queue[i].tried[engId]) { qPos = i; break; } }
+        if (qPos === -1) break;
+        var job = queue.splice(qPos, 1)[0];
+        job.tried[engId] = true;
+
+        liveStatus[engId] = engLabel + ': #' + (job.idx + 1);
+        refreshProgress();
+
+        var res = await generateImageWithEngine(job.idx, engId, false);
+        if (res.ok) {
+          fails = 0; completedNow++;
+          liveStatus[engId] = engLabel + ': ✅ #' + (job.idx + 1);
+          refreshProgress();
+          var waitSec = engId === 'cf' ? 1 : state.pollCooldownSec;
+          for (var s = waitSec; s > 0 && !state.stopBatch && queue.length > 0; s--) {
+            liveStatus[engId] = engLabel + ': استراحة ' + s + 'ث';
+            refreshProgress();
+            await sleep(1000);
+          }
+        } else {
+          fails++;
+          var isFatal = res.err.indexOf('رصيد') !== -1;
+          var otherOk = activeEngines.some(function (e) { return e !== engId && !retiredEngines[e] && !job.tried[e]; });
+          if (otherOk) queue.push(job); else showImageError(job.idx, res.err);
+          if (isFatal || (activeEngines.length > 1 && fails >= 3)) {
+            retiredEngines[engId] = true;
+            liveStatus[engId] = engLabel + ': متوقف (التاني مكمل)';
+            refreshProgress();
+            break;
+          }
+          await sleep(2500);
+        }
+      }
+      if (!retiredEngines[engId]) liveStatus[engId] = '';
+    }
+
+    await Promise.all(activeEngines.map(function (eng) { return runWorker(eng); }));
+
+    stopKeepAlive(); releaseWakeLock();
+    state.isBusy = false;
+    el('btnGenAllAudio').disabled = false;
+    el('btnGenAllImages').disabled = false;
+    el('btnStopGen').classList.add('hidden');
+    updateReadyCounters();
+
+    var done = ch.scenes.filter(function (s) { return s.imgReady; }).length;
+    setBoardStatus(
+      done === ch.scenes.length
+        ? '🎉 اكتملت كل صور ' + ch.title + '! اضغط "▶️ معاينة الفيديو" أو "💾 حفظ الفيديو".'
+        : 'توقفت عند ' + done + ' من ' + ch.scenes.length + ' صور.',
+      Math.round((done / ch.scenes.length) * 100)
+    );
+  }
+
+  // ===== العرض والتصدير بتزامن 100% =====
+  async function runSyncedPlayer(exportVideo) {
+    var ch = currentChapter();
+    if (!ch || !ch.scenes.length) return;
+
+    var firstImg = ch.scenes.find(function (s) { return s.imgReady && s.imgObj; });
+    if (!firstImg) { alert('قم بتوليد الصور أولاً.'); return; }
+
+    var missingAud = ch.scenes.filter(function (s) { return !s.audioReady || !s.audioBlob; }).length;
+    var missingImg = ch.scenes.filter(function (s) { return !s.imgReady || !s.imgObj; }).length;
+    if (missingAud > 0 || missingImg > 0) {
+      if (!confirm('يوجد ' + missingAud + ' مشهد بدون صوت و' + missingImg + ' بدون صورة. هل تريد المتابعة بالمتاح حالياً؟')) return;
+    }
+
+    // إنشاء AudioContext فوراً داخل ضغطة المستخدم لضمان عمل الصوت على أندرويد
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var audioCtx = new AudioCtx();
+    state.playCtx = audioCtx;
+    if (audioCtx.state === 'suspended') { audioCtx.resume().catch(function () {}); }
+
+    var isVert = el('aspectRatio').value === 'portrait';
+    var canvas = el('videoCanvas');
+    canvas.width = isVert ? 540 : 864;
+    canvas.height = isVert ? 864 : 540;
+    var ctx = canvas.getContext('2d');
+    var showCaptions = el('showCaptions').checked;
+
+    el('playerModal').classList.add('open');
+    el('downloadWrap').classList.add('hidden');
+    el('recTag').classList.toggle('hidden', !exportVideo);
+    el('playerTitle').textContent = (exportVideo ? '💾 حفظ ' : '🎬 معاينة ') + ch.title;
+    el('playerStatus').textContent = '⏳ جاري تجهيز مقاطع الصوت بدقة عالية...';
+
+    state.stopPlayer = false;
+    state.activeSources = [];
+    await acquireWakeLock();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    var timeline = [];
+    var cursor = 0;
+    var lastImg = firstImg.imgObj;
+    var gapSec = 0.25;
+
+    for (var i = 0; i < ch.scenes.length; i++) {
+      if (state.stopPlayer) { closePlayer(); return; }
+      var sc = ch.scenes[i];
+      if (sc.imgReady && sc.imgObj) lastImg = sc.imgObj;
+      var buf = null;
+      var dur = 4.5;
+      if (sc.audioReady && sc.audioBlob) {
+        try {
+          var ab = await sc.audioBlob.arrayBuffer();
+          buf = await audioCtx.decodeAudioData(ab.slice(0));
+          dur = Math.max(0.8, buf.duration + gapSec);
+        } catch (e) {}
+      }
+      timeline.push({ imgObj: lastImg, caption: sc.caption, audioBuffer: buf, relStart: cursor, relEnd: cursor + dur, dur: dur });
+      cursor += dur;
+    }
+    var totalDur = Math.max(1, cursor);
+    el('playerTitle').textContent = (exportVideo ? '💾 حفظ ' : '🎬 معاينة ') + ch.title + ' (' + formatTime(totalDur) + ')';
+
+    var dest = audioCtx.createMediaStreamDestination();
+    var silentGain = audioCtx.createGain();
+    silentGain.gain.value = 0.0001;
+    var silentOsc = audioCtx.createOscillator();
+    silentOsc.connect(silentGain);
+    silentGain.connect(dest);
+
+    var chunks = [];
+    if (exportVideo) {
+      try {
+        var videoStream = canvas.captureStream(25);
+        var combined = new MediaStream(videoStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
+        var mimes = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'];
+        var chosen = mimes.find(function (m) { return MediaRecorder.isTypeSupported(m); }) || '';
+        var rec = new MediaRecorder(combined, chosen ? { mimeType: chosen } : undefined);
+        state.recorder = rec;
+        rec.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = function () {
+          releaseWakeLock();
+          if (!chunks.length) return;
+          var blob = new Blob(chunks, { type: chosen || 'video/webm' });
+          var url = URL.createObjectURL(blob);
+          var ext = chosen.indexOf('mp4') !== -1 ? 'mp4' : 'webm';
+          var a = el('downloadBtn');
+          a.href = url;
+          a.download = 'hekaya-ch' + (state.activeChapter + 1) + '-v32-' + Date.now() + '.' + ext;
+          el('downloadWrap').classList.remove('hidden');
+          el('recTag').classList.add('hidden');
+          ch.exported = true;
+          saveProjectLight();
+          renderChapterWorkspace();
+          el('playerStatus').textContent = '✅ اكتمل حفظ ' + ch.title + ' بتطابق 100%! اضغط الزر الأخضر للتنزيل فوراً.';
+        };
+        rec.start(250);
+      } catch (err) { alert('تعذر بدء تسجيل الفيديو: ' + err.message); }
+    }
+
+    var startCtxTime = audioCtx.currentTime + 0.15;
+    silentOsc.start(startCtxTime);
+    silentOsc.stop(startCtxTime + totalDur + 0.2);
+    state.activeSources.push(silentOsc);
+
+    timeline.forEach(function (item) {
+      if (item.audioBuffer) {
+        var src = audioCtx.createBufferSource();
+        src.buffer = item.audioBuffer;
+        src.connect(audioCtx.destination);
+        src.connect(dest);
+        src.start(startCtxTime + item.relStart);
+        state.activeSources.push(src);
+      }
+    });
+
+    await new Promise(function (resolve) {
+      function tick() {
+        if (state.stopPlayer) { resolve(); return; }
+        var relSec = Math.max(0, audioCtx.currentTime - startCtxTime);
+        if (relSec >= totalDur) { resolve(); return; }
+
+        var curIdx = timeline.length - 1;
+        for (var j = 0; j < timeline.length; j++) {
+          if (relSec >= timeline[j].relStart && relSec < timeline[j].relEnd) { curIdx = j; break; }
+        }
+
+        var item = timeline[curIdx];
+        var prevItem = curIdx > 0 ? timeline[curIdx - 1] : null;
+        var localElapsed = relSec - item.relStart;
+        var progress = Math.min(1, Math.max(0, localElapsed / Math.max(0.1, item.dur)));
+        var scale = 1.0 + progress * 0.08;
+
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (prevItem && localElapsed < 0.35 && prevItem.imgObj !== item.imgObj) {
+          drawCover(ctx, prevItem.imgObj, canvas.width, canvas.height, 1.08);
+          ctx.save();
+          ctx.globalAlpha = localElapsed / 0.35;
+          drawCover(ctx, item.imgObj, canvas.width, canvas.height, scale);
+          ctx.restore();
+        } else {
+          drawCover(ctx, item.imgObj, canvas.width, canvas.height, scale);
+        }
+
+        if (showCaptions && item.caption) {
+          drawCaption(ctx, canvas.width, canvas.height, item.caption);
+        }
+
+        el('playerStatus').textContent = 'مشهد ' + (curIdx + 1) + '/' + timeline.length + ' • التوقيت: ' + formatTime(relSec) + ' / ' + formatTime(totalDur);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    stopActiveAudioSources();
+    if (exportVideo && state.recorder && state.recorder.state !== 'inactive') {
+      state.recorder.stop();
+    } else {
+      releaseWakeLock();
+      if (!state.stopPlayer) el('playerStatus').textContent = '🎬 انتهى العرض المتزامن!';
+    }
+  }
+
+  function stopActiveAudioSources() {
+    state.activeSources.forEach(function (s) { try { s.stop(); } catch (e) {} });
+    state.activeSources = [];
+    if (state.playCtx) { try { state.playCtx.close(); } catch (e) {} state.playCtx = null; }
+  }
+
+  function closePlayer() {
+    state.stopPlayer = true;
+    stopActiveAudioSources();
+    releaseWakeLock();
+    if (state.recorder && state.recorder.state !== 'inactive') { try { state.recorder.stop(); } catch (e) {} }
+    el('playerModal').classList.remove('open');
+  }
+
+  function drawCover(ctx, img, cw, ch, scale) {
+    var ir = img.width / img.height, cr = cw / ch, dw, dh;
+    if (ir > cr) { dh = ch * scale; dw = dh * ir; } else { dw = cw * scale; dh = dw / ir; }
+    ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  }
+
+  function drawCaption(ctx, w, h, text) {
+    ctx.save();
+    var fontSize = Math.round(w * (text.length > 100 ? 0.026 : 0.032));
+    ctx.font = '700 ' + fontSize + 'px system-ui, Tahoma, sans-serif';
+    var words = text.split(/\s+/), maxW = w * 0.90, lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? (cur + ' ' + words[i]) : words[i];
+      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    var lh = fontSize * 1.4, boxH = Math.min(h * 0.44, lines.length * lh + 32);
+    var grad = ctx.createLinearGradient(0, h - boxH - 20, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(0.35, 'rgba(0,0,0,0.68)'); grad.addColorStop(1, 'rgba(0,0,0,0.92)');
+    ctx.fillStyle = grad; ctx.fillRect(0, h - boxH - 20, w, boxH + 20);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+    var y = h - 16 - (lines.length - 1) * lh;
+    lines.forEach(function (line) { ctx.fillText(line, w / 2, y); y += lh; });
+    ctx.restore();
+  }
+
+  // ===== حفظ واسترجاع المشروع =====
+  function saveProjectLight() {
+    try {
+      var payload = {
+        story: el('storyInput').value,
+        charDesc: el('charDescInput').value,
+        activeChapter: state.activeChapter,
+        chapters: state.chapters.map(function (ch) {
+          return {
+            title: ch.title, text: ch.text, exported: ch.exported,
+            scenes: (ch.scenes || []).map(function (s) {
+              return { caption: s.caption, prompt: s.prompt, voice: s.voice };
+            })
+          };
+        })
+      };
+      safeSet('hekaya_saved_project_v32', JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function loadProjectLight() {
+    try {
+      var savedDialect = safeGet('hekaya_dialect', '');
+      var savedVoice = safeGet('hekaya_voice', '');
+      var savedTone = safeGet('hekaya_tone', '');
+      if (savedDialect) el('dialectSelect').value = savedDialect;
+      if (savedVoice) el('voiceSelect').value = savedVoice;
+      if (savedTone) el('toneSelect').value = savedTone;
+
+      var raw32 = safeGet('hekaya_saved_project_v32', '');
+      var rawAny = raw32 || safeGet('hekaya_saved_project_v31', '') || safeGet('hekaya_saved_project_v30', '') || safeGet('hekaya_saved_project_v29', '');
+      if (!rawAny) return;
+      var p = JSON.parse(rawAny);
+      if (p.story && !el('storyInput').value.trim()) el('storyInput').value = p.story;
+      if (p.charDesc) el('charDescInput').value = p.charDesc;
+
+      if (raw32 && Array.isArray(p.chapters) && p.chapters.length) {
+        var defV = el('voiceSelect').value;
+        state.chapters = p.chapters.map(function (ch) {
+          return {
+            title: ch.title, text: ch.text, exported: !!ch.exported,
+            scenes: (ch.scenes || []).map(function (s) {
+              return {
+                caption: s.caption, prompt: s.prompt, voice: s.voice || defV,
+                audioBlob: null, audioUrl: null, audioBuffer: null, audioReady: false, durationSec: 0,
+                imgUrl: null, imgObj: null, imgReady: false, engine: ''
+              };
+            })
+          };
+        });
+        state.activeChapter = Math.min(p.activeChapter || 0, state.chapters.length - 1);
+        renderChapterWorkspace();
+      }
+    } catch (e) {}
+  }
+
+  (function initApp() {
+    updateBadges();
+    loadProjectLight();
+    updateStoryStats();
+
+    var ta = el('storyInput');
+    if (ta) {
+      ['input', 'change', 'keyup', 'blur'].forEach(function (evt) {
+        ta.addEventListener(evt, updateStoryStats);
+      });
+      ta.addEventListener('paste', function () {
+        setTimeout(function () { updateStoryStats(); saveProjectLight(); }, 60);
+      });
+    }
+
+    // مراقب خفيف لضمان قراءة النص تلقائياً حتى لو لوحة مفاتيح الموبايل لم تطلق حدث input
+    setInterval(function () {
+      var box = el('storyInput');
+      if (box && box.value !== state.lastStoryVal) {
+        updateStoryStats();
+      }
+    }, 700);
+
+    window.__HEKAYA_LOADED__ = true;
+  })();
+</script>
+
+<!-- فحص نهائي للتأكد أن السكربت الرئيسي اكتمل بدون قطع أو بقايا -->
+<script>
+  if (!window.__HEKAYA_LOADED__) {
+    var b = document.getElementById('errBanner');
+    if (b) {
+      b.style.display = 'block';
+      b.textContent = '⚠️ لم يكتمل تحميل كود الصفحة (غالباً بسبب قطع أو بقايا كود قديم في ملف index.html). ارفع الملف كاملاً باستخدام Upload files على GitHub.';
+    }
+  }
+</script>
+</body>
+</html>
